@@ -9,8 +9,7 @@
   position:relative;
   height:var(--scene-height);
 }
-/* Reserve equal space above and below the key. The opaque silhouette starts
-   44 px into the 1254 px atlas; the traveller is 104% of the scene width. */
+/* Reserve equal space above and below the key; the traveller spans the scene width. */
 .hero-cover-track .hero-cover{
   --panther-center:calc(2 * var(--key-gap) - var(--hero-top-space) + var(--key-size) + 22.3509cqw);
 }
@@ -18,7 +17,6 @@
 .hero-cover-track .hero-cover{position:sticky;top:16px;height:var(--scene-height);min-height:0}
 .hero-cover-track + .hero-artwork{margin-top:44px}
 .hero-cover-panther{background:#fff;color:#171717;grid-template-rows:auto 1fr auto;padding:18px 0}
-.hero-cover-panther::before{content:"";position:absolute;inset:0;background:url('../public/panther/gothic-courtyard-medium.webp') center/cover no-repeat;filter:grayscale(1);opacity:.15;pointer-events:none}
 .hero-cover-panther::after{display:none}
 .hero-cover-panther .hero-top,.hero-cover-panther .hero-subline{position:relative;z-index:2;color:#555}
 .hero-cover-panther .hero-subline{grid-row:3}
@@ -26,14 +24,14 @@
 .panther-stage{position:absolute;inset:0;overflow:hidden;z-index:1}
 .panther-traveller,.panther-wordmark-frame{position:absolute;top:var(--panther-center);left:-2%;width:104%;aspect-ratio:2;container-type:inline-size}
 .panther-traveller{transform:translate3d(var(--panther-x,0px),-50%,0);will-change:transform}
-.panther-traveller::before{content:"";position:absolute;top:92.7%;left:var(--panther-shadow-center,50%);width:71%;height:4.5%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(0,0,0,.15),rgba(0,0,0,.05) 45%,transparent 72%);filter:blur(5px);pointer-events:none}
+.panther-traveller::before{content:"";position:absolute;top:84%;left:var(--panther-shadow-center,50%);width:71%;height:4.5%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(0,0,0,.15),rgba(0,0,0,.05) 45%,transparent 72%);filter:blur(5px);pointer-events:none}
 .panther-body,.panther-ground-shadow{position:absolute;inset:0;isolation:isolate}
 .panther-figure{position:absolute;inset:0}.panther-body{transform:none}
 .panther-ground-shadow{filter:brightness(0) blur(clamp(3px,.45vw,7px));opacity:.16;pointer-events:none}
-.panther-shadow-projection{position:absolute;inset:0;isolation:isolate;transform-origin:50% 92.3445%;transform:skewX(-18deg) scaleY(.13)}
+.panther-shadow-projection{position:absolute;inset:0;isolation:isolate;transform-origin:50% 84%;transform:skewX(-18deg) scaleY(.13)}
 .panther-wordmark-frame{transform:translateY(-50%);pointer-events:none}
 .panther-canvas,.panther-static{position:absolute;inset:0;width:100%;height:100%;transform:none}
-.panther-static{background:url('../public/panther/walk-sprite-v1/poster.webp') center/contain no-repeat}
+.panther-static{background:url('../public/panther/video-walk-v1/poster.webp') center/contain no-repeat}
 .panther-canvas{opacity:0}
 .panther-figure[data-frame-ready=true] .panther-canvas{opacity:1}
 .panther-figure[data-frame-ready=true] .panther-static{opacity:0}
