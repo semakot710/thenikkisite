@@ -6,3 +6,11 @@
 .panther-stage .panther-emblem{position:absolute;top:calc(var(--key-gap) - var(--hero-top-space) + var(--key-size) * .2588582677);left:50%;width:var(--key-size);height:auto;translate:-50% 0;transform:none;pointer-events:none}
 @media(max-width:1000px){.site .site-header{height:132px}}
 @media(max-width:640px){.site .site-header{height:124px}.site .brand-lockup{width:96px}}
+
+/* Use the compact header before its full navigation exceeds the viewport. */
+@media(max-width:1000px){
+  .site .desktop-nav,.site .header-book{display:none}
+  .site .mobile-menu{display:grid}
+  .site .mobile-nav{display:flex;flex-direction:column;gap:15px;padding:20px 6%;border-bottom:1px solid #ddd;background:#fff}
+  .site .mobile-nav button{text-align:left}
+}
