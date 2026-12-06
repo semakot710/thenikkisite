@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, type RefObject } from 'react';
-import {advanceTravel, type TravelState} from './panther-gait';
 
 export function useGalleryMotion(rootRef: RefObject<HTMLDivElement | null>, contentKey: string) {
   useEffect(() => {
@@ -61,32 +60,35 @@ export function useGalleryMotion(rootRef: RefObject<HTMLDivElement | null>, cont
     if (!cover || !track) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0, lastTime = 0;
-    let motion: TravelState | null = null;
+    let progress: number | null = null;
     const update = (now:number) => {
       frame = 0;
       if(preference.matches || document.hidden)return;
-      if(track.dataset.pantherAnimated!=='true'){motion=null;lastTime=0;return;}
+      if(track.dataset.pantherAnimated!=='true'){progress=null;lastTime=0;return;}
       const bounds=cover.getBoundingClientRect(),trackBounds=track.getBoundingClientRect();
-      const top=window.innerWidth<=640?10:16;
-      const target=Math.max(0,Math.min(1,(top-trackBounds.top)/Math.max(1,trackBounds.height-bounds.height)));
+      const top=parseFloat(getComputedStyle(cover).top)||0;
+      const trackTop=trackBounds.top+window.scrollY;
+      // Start as the hero enters view and finish at the end of its sticky track.
+      // On the first screen this responds from the very first scroll gesture.
+      const start=Math.max(0,trackTop-window.innerHeight);
+      const end=trackTop-top+trackBounds.height-bounds.height;
+      const target=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,end-start)));
       const outside=bounds.bottom<=0||bounds.top>=window.innerHeight;
-      // Integrate the actual elapsed time. Capping every frame at 50 ms made
-      // the same scroll movement take longer below 20 fps. advanceTravel
-      // already subdivides elapsed time into stable steps; visibility resets
-      // lastTime separately so a hidden tab does not accumulate a catch-up.
+      // Time-based easing follows the scroll in either direction without
+      // momentum carrying the figure the wrong way after a reversal.
       const elapsed=lastTime?Math.max(0,(now-lastTime)/1000):1/60;
       lastTime=now;
-      if(!motion||outside)motion={position:target,velocity:0};
-      else motion=advanceTravel(motion,target,elapsed);
-      const progress=motion.position;
+      if(progress===null||outside)progress=target;
+      else progress+=(target-progress)*(1-Math.exp(-elapsed/.12));
+      if(Math.abs(progress-target)<.00001)progress=target;
       cover.style.setProperty('--panther-x',`${bounds.width*(.28-progress*.56)}px`);
       cover.style.setProperty('--panther-progress',String(progress));
       cover.dispatchEvent(new CustomEvent('pantherpose',{detail:{progress}}));
-      if(!outside&&(Math.abs(motion.position-target)>.00001||Math.abs(motion.velocity)>.0001))frame=requestAnimationFrame(update);
+      if(!outside&&progress!==target)frame=requestAnimationFrame(update);
     };
     const schedule=()=>{if(!frame&&!preference.matches&&!document.hidden&&track.dataset.pantherAnimated==='true'){lastTime=0;frame=requestAnimationFrame(update);}};
     const reset=()=>{
-      cancelAnimationFrame(frame);frame=0;lastTime=0;motion=null;
+      cancelAnimationFrame(frame);frame=0;lastTime=0;progress=null;
       const staticScene=preference.matches||track.dataset.pantherAnimated!=='true';
       track.dataset.motion=staticScene?'static':'ready';
       if(staticScene){cover.style.removeProperty('--panther-x');cover.style.removeProperty('--panther-progress');cover.dispatchEvent(new CustomEvent('pantherpose',{detail:{progress:0}}));}
