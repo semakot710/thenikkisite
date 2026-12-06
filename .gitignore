@@ -41,6 +41,9 @@ node_modules/
 # Runtime data
 *.pid
 *.pid.lock
+.sites-runtime/
+.vinext/
+.wrangler/
 
 # Coverage
 coverage/
