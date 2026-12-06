@@ -1,0 +1,39 @@
+THE NIKKI — necklace and reversible walk
+
+Status: necklace poster finished and connected. Frame player and atlas packer
+prepared. New continuous walk source still required; no new walk is claimed or
+enabled. The rejected 3D model has visible shoulder and hind-leg folds and must
+not be used as the finished source.
+
+Appearance: public/panther/sculpture/poster-necklace-v1.png.
+Keep the elongated dark engraved Art Deco sculpture, closed mouth, left-facing
+profile, and silver round-stone necklace. Camera, light and image registration
+remain constant across all frames. Do not turn or mirror the head or body.
+
+Motion: coherent four-foot walk with planted paws, continuous elbow/knee/hock
+motion, small shoulder/pelvis weight shifts, restrained head bob and tail sway.
+Collar follows the neck with a small delayed swing. No changing limb lengths,
+texture crawling, geometry folds, floating, or slipping support paws.
+
+Render the entire visible pass, 60–72 transparent RGBA PNG frames, at 2:1 and
+at least 1280 x 640. Keep the body centred in the frames (in-place movement),
+and record the virtual ground displacement over the whole pass in image widths.
+The current scene travels 0.56 / 1.04 = 0.5384615385 image widths. Match foot
+contact velocity to this travel, repeating a seamless cycle as needed.
+Ground shadows are derived from the same active frame by the website.
+
+Use scripts/pack-panther-sequence.mjs to produce desktop/mobile WebP atlases
+and a manifest, then configure lib/panther-sequence-config.ts only after visual
+review of every source pose and forward/reverse scrubbing. A source pose must
+be a function of distance so returning to any scroll position returns exactly
+the same image, including the necklace; no separate clock or head turn.
+
+Necklace image generation:
+Built-in ImageGen, precise-object-edit. Inputs: original sculpture/poster.png
+and user reference /Users/makbookair/Downloads/IMG_7652.JPG.
+Prompt: Add a continuous silver diamond collar of small round brilliant stones
+in ornate linked settings behind the ears, slightly loose under the throat.
+Use only the necklace design from the portrait. Preserve the exact full-body
+sculpture, all four limbs and poses, left-facing closed-mouth head, carved
+black-bronze texture, framing and transparent background. No pendant, no red
+background, no new animal, no fur, no floor or cast shadow.

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, type RefObject } from 'react';
+import { PANTHER_SEQUENCE } from './panther-sequence-config';
 
 export function useGalleryMotion(rootRef: RefObject<HTMLDivElement | null>, contentKey: string) {
   useEffect(() => {
@@ -60,6 +61,8 @@ export function useGalleryMotion(rootRef: RefObject<HTMLDivElement | null>, cont
     if (!cover || !track) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0, lastTime = 0;
+    // The exported pass records its actual travel; the traveller is 104% wide.
+    const travel = PANTHER_SEQUENCE ? PANTHER_SEQUENCE.travelInFrameWidths * 1.04 : .56;
     let progress: number | null = null;
     const update = (now:number) => {
       frame = 0;
@@ -81,7 +84,7 @@ export function useGalleryMotion(rootRef: RefObject<HTMLDivElement | null>, cont
       if(progress===null||outside)progress=target;
       else progress+=(target-progress)*(1-Math.exp(-elapsed/.12));
       if(Math.abs(progress-target)<.00001)progress=target;
-      cover.style.setProperty('--panther-x',`${bounds.width*(.28-progress*.56)}px`);
+      cover.style.setProperty('--panther-x',`${bounds.width*(travel/2-progress*travel)}px`);
       cover.style.setProperty('--panther-progress',String(progress));
       cover.dispatchEvent(new CustomEvent('pantherpose',{detail:{progress}}));
       if(!outside&&progress!==target)frame=requestAnimationFrame(update);
