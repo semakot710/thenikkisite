@@ -1,0 +1,43 @@
+THE NIKKI — local skeletal mesh, 2026-12-06
+
+Active renderer: lib/panther-skeletal.ts, loaded by components/panther-figure.tsx.
+22575 mesh vertices / 43680 triangles. Two-bone foreleg IK; three-segment hind
+chain plus rigid padded foot. Dual-quaternion skin blending around the joints.
+Independent four-foot contact phases, fixed bone lengths, a continuous curved
+tail chain and restrained shoulder/pelvis motion. Static left-facing profile.
+
+Scroll progress is the sole animation clock. Travel is 0.56 scene widths;
+the figure is 1.04 scene widths. The gait's support velocity exactly offsets
+this travel. Up-scroll retraces the same mesh poses; there is no head turn.
+Shadow projection uses the same rendered mesh; contact shadows follow each
+paw and fade with foot lift. Rendering happens on pose/resize events only.
+
+Transparent atlas: public/panther/sculpture/parts-necklace-v2.png (source),
+parts-necklace-v2.webp (runtime). Built-in ImageGen edits of parts-dark.png:
+1. Keep the 1254x1254 texture atlas and all part coordinates. Add the silver
+   round-stone necklace from the user's IMG_7652.JPG around the upper body's
+   neck behind the ear, slightly loose below the throat. Preserve the carved
+   black-bronze material, profile, torso, curled tail and isolated legs. True
+   transparency; no text, background or extra elements.
+2. Preserve all atlas part coordinates and both lower legs. Remove only the
+   hanging baked-in hind thigh under the upper torso (x690..950, y300..418),
+   leaving a smooth rear belly rising from x660,y355 to x840,y282 and joining
+   the tail at x925,y295. The separately skinned hip supplies that silhouette.
+   Preserve the back, shoulder, head, necklace, carved texture and tail.
+Final image generated: exec-87f74424-5b45-436a-abb6-db2e5e8ab455.png.
+The necklace is part of the neck mesh; it does not have independent physics.
+
+Fallback: original necklace poster for reduced motion, unavailable WebGL,
+texture load failure, or context loss. Restore the renderer on context restore.
+This is a 2D rig for one fixed profile, not a fully volumetric 3D model.
+
+Validation: node scripts/check-panther-skeletal.mjs. 720 samples / four legs:
+bone lengths, no paw below the floor, flat pad in support, scroll-space contact,
+cycle continuity, finite mesh vertices and 121 exact forward/reverse poses.
+Next production build / TypeScript and targeted ESLint pass. Static export
+verified. Browser checked at several scroll positions in both directions;
+WebGL loaded, no console warnings/errors. Twelve-pose contact sheet inspected.
+
+Optional local diagnostic: node work/panther-skeletal/server.mjs, then open
+http://127.0.0.1:5176/work/panther-skeletal/ . Phase slider, skeleton overlay,
+forward/reverse playback and 12-pose contact sheet. It is not shipped in out/.

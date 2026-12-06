@@ -1,9 +1,10 @@
 THE NIKKI — necklace and reversible walk
 
-Status: necklace poster finished and connected. Frame player and atlas packer
-prepared. New continuous walk source still required; no new walk is claimed or
-enabled. The rejected 3D model has visible shoulder and hind-leg folds and must
-not be used as the finished source.
+Status: superseded by the local skeletal rig on 2026-12-06. The site now uses
+lib/panther-skeletal.ts and public/panther/sculpture/parts-necklace-v2.webp.
+No external animation service is used. This document's sequence pipeline is
+retained only as an optional future alternative; it is not the active renderer.
+See work/panther-skeletal/implementation.txt for the current implementation.
 
 Appearance: public/panther/sculpture/poster-necklace-v1.png.
 Keep the elongated dark engraved Art Deco sculpture, closed mouth, left-facing

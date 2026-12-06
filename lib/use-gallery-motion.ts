@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, type RefObject } from 'react';
-import { PANTHER_SEQUENCE } from './panther-sequence-config';
 
 export function useGalleryMotion(rootRef: RefObject<HTMLDivElement | null>, contentKey: string) {
   useEffect(() => {
@@ -61,8 +60,8 @@ export function useGalleryMotion(rootRef: RefObject<HTMLDivElement | null>, cont
     if (!cover || !track) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0, lastTime = 0;
-    // The exported pass records its actual travel; the traveller is 104% wide.
-    const travel = PANTHER_SEQUENCE ? PANTHER_SEQUENCE.travelInFrameWidths * 1.04 : .56;
+    // Matches TRAVEL_CYCLES in the skeletal rig; the traveller is 104% wide.
+    const travel = .56;
     let progress: number | null = null;
     const update = (now:number) => {
       frame = 0;
