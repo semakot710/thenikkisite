@@ -1,7 +1,0 @@
-Use case: precise-object-edit.
-Asset type: tattoo portfolio photograph for an existing website.
-Input image: this original color photograph is the EDIT TARGET.
-Primary request: remove the entire colorful painted wall and room background behind the tattooed leg and replace that background with perfectly uniform pure white (#FFFFFF). Moderately brighten the photograph and slightly increase contrast to make the existing tattoo more legible.
-COLOR: retain the original natural skin color and other foreground colors; the website applies black-and-white styling separately and also offers an original-color view.
-Preserve every foreground body part and all clothing exactly as photographed: the main leg with the koi tattoo, the visible hand, black shorts, and the partial other leg at the right edge. Keep the exact original pose, outlines, proportions, camera angle and portrait framing.
-CRITICAL: preserve the actual tattoos faithfully, including koi scales, fins, every outline, letters and other tattoos. Do not redraw, reinterpret, straighten, add, remove, smooth away or invent tattoo details. Preserve photographic skin texture. This is background replacement and exposure/contrast correction only. Clean natural edges, no dark halos, no gradients, no new objects or text. Keep natural highlight detail.

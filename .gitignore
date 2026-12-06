@@ -44,7 +44,11 @@ node_modules/
 .sites-runtime/
 .vinext/
 .wrangler/
-work/pages-qa/
+# Assistant working materials live outside the repository. Ignore any new local drafts.
+/work/
+/output/
+/outputs/
+/.codex-workspace.local.json
 
 # Coverage
 coverage/

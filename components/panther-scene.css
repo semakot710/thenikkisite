@@ -33,10 +33,10 @@
 .panther-shadow-projection{position:absolute;inset:0;isolation:isolate;transform-origin:50% 92.3445%;transform:skewX(-18deg) scaleY(.13)}
 .panther-wordmark-frame{transform:translateY(-50%);pointer-events:none}
 .panther-canvas,.panther-static{position:absolute;inset:0;width:100%;height:100%;transform:none}
-.panther-static{background:url('../public/panther/sculpture/poster-necklace-v1.webp') center/contain no-repeat}
+.panther-static{background:url('../public/panther/walk-sprite-v1/poster.webp') center/contain no-repeat}
 .panther-canvas{opacity:0}
-.panther-figure[data-rig-ready=true] .panther-canvas{opacity:1}
-.panther-figure[data-rig-ready=true] .panther-static{opacity:0}
+.panther-figure[data-frame-ready=true] .panther-canvas{opacity:1}
+.panther-figure[data-frame-ready=true] .panther-static{opacity:0}
 .hero-cover-panther h1{position:absolute;top:25%;left:3%;width:94%;margin:0;font-family:Nikki Engry,Georgia,serif;font-weight:400;font-size:15cqw;line-height:1.1;letter-spacing:0;white-space:nowrap;text-align:center;color:#fff;text-shadow:none;transform:none;opacity:1;will-change:auto}
 /* Engry is wider than Arvo; retain the previous wordmark width and font size. */
 .hero-cover-panther .hero-title-text{animation:none;width:max-content;position:relative;left:50%;translate:-50% 0;scale:.78381 1}
@@ -48,6 +48,3 @@
 @media(prefers-reduced-motion:reduce){.hero-cover-track[data-motion]{height:var(--scene-height)}.hero-cover-track .hero-cover{position:relative;top:0}.panther-traveller{transform:translateY(-50%);will-change:auto}.panther-body{transform:none}}
 
 .panther-jewelry{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none;overflow:visible}
-
-.panther-contact-shadows{position:absolute;inset:0;width:100%;height:100%;transform:none;pointer-events:none;opacity:0}
-.panther-figure[data-rig-ready=true] .panther-contact-shadows{opacity:1}

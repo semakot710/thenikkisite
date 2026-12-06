@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "frameCount": 24,
+  "columns": 4,
+  "rows": 6,
+  "travelInFrameWidths": 0.5384615384615385,
+  "cyclesPerPass": 1.5,
+  "variants": [
+    {
+      "width": 384,
+      "height": 192,
+      "pages": [
+        "/panther/walk-sprite-v1/atlas-384.webp"
+      ]
+    },
+    {
+      "width": 640,
+      "height": 320,
+      "pages": [
+        "/panther/walk-sprite-v1/atlas-640.webp"
+      ]
+    }
+  ]
+}

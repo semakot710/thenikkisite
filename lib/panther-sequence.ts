@@ -5,12 +5,16 @@ export type PantherSequence = {
   rows: number;
   /** Total movement over this pass, measured in widths of the panther image. */
   travelInFrameWidths: number;
+  /** Repeat a complete cycle over this scroll pass; omit for a linear sequence. */
+  cyclesPerPass?: number;
   variants: { width: number; height: number; pages: string[] }[];
 };
 
 /** A pass is indexed by distance, so reverse scroll retraces the exact same poses. */
-export function sequenceFrame(progress: number, frameCount: number) {
-  return Math.round(Math.max(0, Math.min(1, progress)) * (frameCount - 1));
+export function sequenceFrame(progress: number, frameCount: number, cyclesPerPass?: number) {
+  const position = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
+  if (cyclesPerPass) return Math.floor(position * cyclesPerPass * frameCount + 1e-9) % frameCount;
+  return Math.round(position * (frameCount - 1));
 }
 
 /** Keep only the current and neighbouring atlas pages decoded in memory. */
@@ -65,6 +69,9 @@ export function createSequencePlayer(
       }
       const bitmap = await createImageBitmap(blob);
       if (disposed) { bitmap.close(); throw new Error('Panther player disposed'); }
+      if (bitmap.width !== variant!.width * sequence.columns || bitmap.height !== variant!.height * sequence.rows) {
+        bitmap.close(); throw new Error('Unexpected panther atlas dimensions');
+      }
       pages.set(index, bitmap);
       return bitmap;
     })();
@@ -74,7 +81,7 @@ export function createSequencePlayer(
   }
 
   async function draw(progress: number) {
-    const frame = sequenceFrame(progress, sequence.frameCount);
+    const frame = sequenceFrame(progress, sequence.frameCount, sequence.cyclesPerPass);
     requestedFrame = frame;
     if (disposed) return;
     if (paintedFrame === frame) { onFrame(true); return; }

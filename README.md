@@ -61,4 +61,10 @@ npm run preview -- --base-path /repository
 
 После изменений выполните новую сборку или отправьте изменения в основную ветку, если настроен workflow.
 
+## Рабочие материалы
+
+Референсы, промежуточные изображения, скриншоты и эксперименты ассистента хранятся вне репозитория. Путь к ним на локальном компьютере указан в игнорируемом файле `.codex-workspace.local.json`. Папки `work/`, `output/` и `outputs/` исключены из Git, чтобы новые черновики не попадали на GitHub.
+
+Для сборки эти материалы не нужны: исходники сайта, зависимости, настройки GitHub Actions и готовые ресурсы в `public/` остаются в репозитории.
+
 Официальная документация: [статический экспорт Next.js](https://nextjs.org/docs/app/guides/static-exports), [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site).

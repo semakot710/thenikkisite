@@ -1,5 +1,4 @@
 import type { PantherSequence } from './panther-sequence';
+import sequence from '../public/panther/walk-sprite-v1/sequence.json';
 
-// Set to the manifest produced by scripts/pack-panther-sequence.mjs only after
-// the new walk has passed visual review. The previous distorted rigs stay off.
-export const PANTHER_SEQUENCE: PantherSequence | null = null;
+export const PANTHER_SEQUENCE: PantherSequence = { ...sequence, version: 1 };

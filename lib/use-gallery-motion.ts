@@ -60,7 +60,7 @@ export function useGalleryMotion(rootRef: RefObject<HTMLDivElement | null>, cont
     if (!cover || !track) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0, lastTime = 0;
-    // Matches TRAVEL_CYCLES in the skeletal rig; the traveller is 104% wide.
+    // The traveller crosses 56% of the scene; frame phase uses the same progress.
     const travel = .56;
     let progress: number | null = null;
     const update = (now:number) => {
