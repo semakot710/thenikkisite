@@ -9,14 +9,21 @@
       "width": 384,
       "height": 192,
       "pages": [
-        "/panther/video-walk-v1/atlas-384.webp"
+        "/panther/video-walk-v2/atlas-384.webp"
       ]
     },
     {
       "width": 640,
       "height": 320,
       "pages": [
-        "/panther/video-walk-v1/atlas-640.webp"
+        "/panther/video-walk-v2/atlas-640.webp"
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 512,
+      "pages": [
+        "/panther/video-walk-v2/atlas-1024.webp"
       ]
     }
   ]
