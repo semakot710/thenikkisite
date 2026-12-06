@@ -1,0 +1,113 @@
+import {LIMBS,STAGE_WIDTH,STAGE_HEIGHT,TRAVEL_CYCLES,limbPose,limbSkin,blendRigid,transformPoint,smooth,type Vec} from './panther-gait';
+import {bodyMotion,torsoPoint,bindTail,poseTail,type TailBinding} from './panther-body';
+
+export const PANTHER_WALK_IMAGE='/panther/articulated-v3/parts.webp';
+export const PANTHER_POSTER='/panther/stride-v2/poster.webp';
+type Vertex={source:Vec;limb:number;a:number;b:number;weight:number;underBody:boolean;tail?:TailBinding};
+
+/** Independent textured meshes: far limbs, torso, near limbs. No pose morphing. */
+export function createWalkMesh() {
+  const vertices:Vertex[]=[],uvs:number[]=[],masks:number[]=[],shades:number[]=[],indices:number[]=[];
+  const layer=(limbIndex:number,underBody=false) => {
+    const limb=limbIndex>=0?LIMBS[limbIndex]:null;
+    const rect=limb?(limb.fore?[760,560,335,660]:[140,560,390,660]):[0,120,1254,400];
+    const cols=limb?38:112,rows=limb?86:36,start=vertices.length;
+    for(let row=0;row<=rows;row++)for(let col=0;col<=cols;col++) {
+      const x=rect[0]+rect[2]*col/cols,y=rect[1]+rect[3]*row/rows;
+      const skin=limb?limbSkin(limb,y):{a:0,b:0,weight:0};
+      vertices.push({source:[x,y],limb:limbIndex,underBody,...skin,tail:!limb&&x<345?bindTail([x,y-105]):undefined});uvs.push(x/1254,y/1254);
+      // Feather only the attachment inside the opaque torso, never knees or paws.
+      masks.push(limb&&limb.near?smooth(600,805,y):1);
+      shades.push(limb&&!limb.near?.70:1);
+    }
+    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++) {
+      const a=start+row*(cols+1)+col,b=a+1,c=a+cols+1,d=c+1;
+      indices.push(a,c,b,b,c,d);
+    }
+  };
+  layer(0);layer(1);layer(3,true);layer(-1);layer(2);layer(3);
+  const positions=new Float32Array(vertices.length*2),coverage=new Float32Array(masks);
+  return {uvs:new Float32Array(uvs),masks:coverage,shades:new Float32Array(shades),indices:new Uint16Array(indices),positions,
+    pose(progress:number) {
+      const cycles=progress*TRAVEL_CYCLES+.06;
+      const poses=LIMBS.map(limb=>limbPose(limb,cycles));
+      const motion=bodyMotion(cycles);
+      const shoulderTravel=poses[3].root[0]-LIMBS[3].root[0];
+      const hipTravel=poses[2].root[0]-LIMBS[2].root[0];
+      for(let i=0;i<vertices.length;i++) {
+        const vertex=vertices[i];let point:Vec;
+        if(vertex.limb>=0) {
+          const limb=LIMBS[vertex.limb],pose=poses[vertex.limb];
+          const bone=vertex.a===vertex.b?pose.bones[vertex.a]:blendRigid(pose.bones[vertex.a],pose.bones[vertex.b],vertex.weight);
+          point=transformPoint([vertex.source[0]*limb.scale,vertex.source[1]*limb.scale],bone);
+          // The upper arm passes inside the rib cage; only the distal elbow
+          // emerges below it. Keep the photographic shoulder in the body layer.
+          if(limb.fore&&limb.near&&!vertex.underBody)coverage[i]=masks[i]*smooth(350,395,point[1]);
+        } else {
+          const [x,sy]=vertex.source,y=sy-105;
+          point=torsoPoint([x,y],cycles,shoulderTravel,hipTravel);
+          if(vertex.tail) {
+            const tail=poseTail(vertex.tail,cycles,motion.pelvisY),weight=vertex.tail.weight;
+            point=[point[0]*(1-weight)+tail[0]*weight,point[1]*(1-weight)+tail[1]*weight];
+          }
+        }
+        positions[i*2]=point[0];positions[i*2+1]=point[1];
+      }
+      return positions;
+    },
+  };
+}
+
+export function createWalkRenderer(canvas:HTMLCanvasElement,image:HTMLImageElement) {
+  const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true,depth:false,stencil:false,powerPreference:'low-power'});
+  if(!gl)return null;
+  const mesh=createWalkMesh(),shaders:WebGLShader[]=[],buffers:WebGLBuffer[]=[];
+  const program=gl.createProgram(),texture=gl.createTexture();
+  if(!program||!texture)return null;
+  const dispose=()=>{shaders.forEach(s=>gl.deleteShader(s));buffers.forEach(b=>gl.deleteBuffer(b));gl.deleteTexture(texture);gl.deleteProgram(program);};
+  try {
+    const sources=[
+      [gl.VERTEX_SHADER,`attribute vec2 position;attribute vec2 texcoord;attribute float coverage;attribute float shade;
+        varying vec2 uv;varying float alpha;varying float tint;
+        void main(){uv=texcoord;alpha=coverage;tint=shade;gl_Position=vec4(position.x/${STAGE_WIDTH}.0*2.-1.,1.-position.y/${STAGE_HEIGHT}.0*2.,0.,1.);}`],
+      [gl.FRAGMENT_SHADER,`precision mediump float;uniform sampler2D parts;varying vec2 uv;varying float alpha;varying float tint;
+        void main(){vec4 color=texture2D(parts,uv)*alpha;gl_FragColor=vec4(color.rgb*tint,color.a);}`],
+    ] as const;
+    for(const [type,source] of sources) {
+      const shader=gl.createShader(type);if(!shader)throw new Error('Shader unavailable');
+      shaders.push(shader);gl.shaderSource(shader,source);gl.compileShader(shader);
+      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error('Panther shader compilation failed');
+      gl.attachShader(program,shader);
+    }
+    gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('Panther shader link failed');
+    gl.useProgram(program);
+    const attribute=(name:string,data:Float32Array,size:number,usage:number)=>{
+      const buffer=gl.createBuffer();if(!buffer)throw new Error('Buffer unavailable');buffers.push(buffer);
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,usage);
+      const at=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,size,gl.FLOAT,false,0,0);
+      return buffer;
+    };
+    const positionBuffer=attribute('position',mesh.positions,2,gl.DYNAMIC_DRAW);
+    attribute('texcoord',mesh.uvs,2,gl.STATIC_DRAW);
+    const coverageBuffer=attribute('coverage',mesh.masks,1,gl.DYNAMIC_DRAW);
+    attribute('shade',mesh.shades,1,gl.STATIC_DRAW);
+    const indexBuffer=gl.createBuffer();if(!indexBuffer)throw new Error('Buffer unavailable');buffers.push(indexBuffer);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.indices,gl.STATIC_DRAW);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    gl.uniform1i(gl.getUniformLocation(program,'parts'),0);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
+    return {
+      draw(progress:number) {
+        if(gl.isContextLost())return;
+        gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.bindBuffer(gl.ARRAY_BUFFER,positionBuffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,mesh.pose(progress));
+        gl.bindBuffer(gl.ARRAY_BUFFER,coverageBuffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,mesh.masks);
+        gl.drawElements(gl.TRIANGLES,mesh.indices.length,gl.UNSIGNED_SHORT,0);
+      },dispose,
+    };
+  }catch{dispose();return null;}
+}

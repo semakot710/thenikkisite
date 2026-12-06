@@ -1,0 +1,13 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Проверка запуска пантеры</title>
+<style>body{font:14px system-ui;margin:0;background:#eee}header{padding:10px;display:flex;gap:10px;position:sticky;top:0;background:white;flex-wrap:wrap}button{font:inherit;padding:8px}pre{margin:0;padding:12px;white-space:pre-wrap}iframe{display:block;width:1200px;max-width:100%;height:800px;border:0;margin:auto;background:white}</style>
+<header><button id="start">Начало</button><button id="middle">Середина</button><button id="end">Конец</button><button id="mobile">Мобильный</button><button id="desktop">Компьютер</button><button id="lose">Отключить WebGL</button><button id="restore">Восстановить WebGL</button></header>
+<pre id="status">Загрузка…</pre><iframe src="/" title="Проверяемый сайт"></iframe>
+<script type="module">
+const frame=document.querySelector('iframe'),status=document.querySelector('#status');let extension;
+const cover=()=>frame.contentDocument?.querySelector('.hero-cover'),track=()=>frame.contentDocument?.querySelector('.hero-cover-track');
+function travel(t){const el=track();if(!el)return;const w=frame.contentWindow,top=w.innerWidth<=640?10:16;w.scrollTo({top:el.getBoundingClientRect().top+w.scrollY-top+(el.offsetHeight-cover().offsetHeight)*t,behavior:'instant'});}
+document.querySelector('#start').onclick=()=>travel(0);document.querySelector('#middle').onclick=()=>travel(.5);document.querySelector('#end').onclick=()=>travel(1);
+document.querySelector('#mobile').onclick=()=>{frame.style.width='390px';frame.style.height='740px'};document.querySelector('#desktop').onclick=()=>{frame.style.width='1200px';frame.style.height='800px'};
+document.querySelector('#lose').onclick=()=>{extension=frame.contentDocument.querySelector('.panther-body canvas').getContext('webgl').getExtension('WEBGL_lose_context');extension?.loseContext()};document.querySelector('#restore').onclick=()=>extension?.restoreContext();
+setInterval(()=>{const c=cover(),tr=track(),d=frame.contentDocument,fig=d?.querySelector('.panther-figure');if(!c||!tr)return;const canvas=d.querySelector('.panther-body canvas');status.textContent=JSON.stringify({ready:tr.dataset.pantherReady,animated:tr.dataset.pantherAnimated,motion:tr.dataset.motion,rig:fig?.dataset.rigReady,progress:Number(c.style.getPropertyValue('--panther-progress')),width:frame.contentWindow.innerWidth,overflow:d.documentElement.scrollWidth>frame.contentWindow.innerWidth,canvas:[canvas.width,canvas.height],posterOpacity:getComputedStyle(d.querySelector('.panther-body .panther-static')).opacity},null,0)},200);
+</script></html>

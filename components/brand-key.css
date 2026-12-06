@@ -1,0 +1,8 @@
+.site .nikki-key{display:block;aspect-ratio:1016/490;rotate:90deg;filter:none;mix-blend-mode:normal;animation:none}
+.site .site-header{height:142px;padding-bottom:16px}
+.site .header-brand,.site .footer-brand{display:flex;flex-shrink:0}
+.site .brand-lockup{display:block;width:118px;line-height:0}
+.site .brand-lockup-logo{display:block;width:100%;height:auto;filter:none}
+.panther-stage .panther-emblem{position:absolute;top:calc(var(--key-gap) - var(--hero-top-space) + var(--key-size) * .2588582677);left:50%;width:var(--key-size);height:auto;translate:-50% 0;transform:none;pointer-events:none}
+@media(max-width:1000px){.site .site-header{height:132px}}
+@media(max-width:640px){.site .site-header{height:124px}.site .brand-lockup{width:96px}}

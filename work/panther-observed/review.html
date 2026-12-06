@@ -1,0 +1,24 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Проверка походки</title>
+<style>body{margin:0;background:#f6f6f6;color:#222;font:16px system-ui}header{padding:12px;display:flex;gap:16px;align-items:center;position:sticky;top:0;background:white;z-index:1}button{padding:8px 14px}#main{width:min(100%,1000px);display:block;margin:auto;background:white;transform:scaleX(-1)}#poses{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}figure{margin:0;background:white}figure img{width:100%;transform:scaleX(-1)}figcaption{padding:6px}input{width:280px}#state{font-variant-numeric:tabular-nums}</style>
+<header><button id="play">Пауза</button><label>Фаза <input id="phase" type="range" min="0" max="1000" step="1" value="0"></label><output id="state">Загрузка</output><button id="sheet">Кадры</button><button id="top">Анимация</button></header>
+<output id="timing">Замер отрисовки</output><canvas id="main" width="1254" height="627"></canvas><div id="poses"></div>
+<section id="mobile" style="padding:80px 0 20px;display:flex;justify-content:center"><iframe title="Мобильная версия сайта" src="/" width="390" height="844" style="border:0;width:390px;height:844px"></iframe></section>
+<script type="module">
+import {createWalkRenderer,PANTHER_WALK_IMAGE} from '/lib/panther-walk.ts';
+import {TRAVEL_CYCLES,LIMBS,footSample} from '/lib/panther-gait.ts';
+const image=new Image();image.src=PANTHER_WALK_IMAGE;await image.decode();
+const canvas=document.querySelector('#main'),renderer=createWalkRenderer(canvas,image);
+const input=document.querySelector('#phase'),button=document.querySelector('#play'),state=document.querySelector('#state');
+let playing=true,phase=0,last=0,renderTotal=0,renderCount=0;
+const progress=p=>((p+.94)%1)/TRAVEL_CYCLES;
+const still=document.createElement('canvas');still.width=752;still.height=376;
+const sr=createWalkRenderer(still,image);
+for(let i=0;i<8;i++){sr.draw(progress(i/8));const figure=document.createElement('figure');const img=new Image();img.src=still.toDataURL();const cap=document.createElement('figcaption');cap.textContent='Фаза '+i+'/8';figure.append(img,cap);document.querySelector('#poses').append(figure);}
+sr.dispose();
+button.onclick=()=>{playing=!playing;button.textContent=playing?'Пауза':'Воспроизвести';};
+input.oninput=()=>{playing=false;button.textContent='Воспроизвести';phase=Number(input.value)/1000;};
+document.querySelector('#sheet').onclick=()=>document.querySelector('#poses').scrollIntoView();
+document.querySelector('#top').onclick=()=>window.scrollTo({top:0});
+function draw(now){if(playing&&last)phase=(phase+Math.min(now-last,50)/3267)%1;last=now;const start=performance.now();renderer.draw(progress(phase));renderTotal+=performance.now()-start;renderCount++;if(renderCount%120===0)document.querySelector('#timing').textContent='Средняя отрисовка: '+(renderTotal/renderCount).toFixed(2)+' мс';input.value=String(Math.round(phase*1000));state.textContent=(phase*100).toFixed(1)+'% · '+LIMBS.filter(l=>footSample(l,phase).swing).map(l=>l.id).join(', ');requestAnimationFrame(draw);}
+requestAnimationFrame(draw);
+</script></html>

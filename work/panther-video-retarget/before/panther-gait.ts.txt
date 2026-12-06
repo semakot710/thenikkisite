@@ -1,0 +1,189 @@
+/** Articulated lateral-sequence walk. Coordinates are in the unmirrored 1254×627 stage. */
+import {referenceSample,REFERENCE_STANCE} from './panther-reference';
+import {bodyMotion} from './panther-body';
+export type Vec = readonly [number, number];
+export const STAGE_WIDTH = 1254;
+export const STAGE_HEIGHT = 627;
+export const DUTY_FACTOR = .68;
+// Ground covered during support, in stage pixels. A complete step now reaches
+// from beneath the muzzle to behind the chest instead of shuffling in place.
+export const STRIDE = 500;
+export const TRAVEL_DISTANCE = STAGE_WIDTH * .56 / 1.04;
+export const TRAVEL_CYCLES = TRAVEL_DISTANCE / (STRIDE / DUTY_FACTOR);
+export const GROUND = 579;
+export const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
+export const smooth = (lo: number, hi: number, n: number) => {
+  const t = clamp((n - lo) / (hi - lo));
+  return t * t * (3 - 2 * t);
+};
+export const fract = (n: number) => ((n % 1) + 1) % 1;
+const distance = (a: Vec, b: Vec) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const angle = (a: Vec, b: Vec) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+
+export type Limb = {
+  id: 'farHind' | 'farFore' | 'nearHind' | 'nearFore';
+  fore: boolean;
+  near: boolean;
+  contact: number;
+  duty: number;
+  root: Vec;
+  footCenter: number;
+  source: readonly Vec[];
+  scale: number;
+};
+const FORE_SOURCE: readonly Vec[] = [[925,745],[870,925],[877,1120],[889,1172],[940,1184]];
+const HIND_SOURCE: readonly Vec[] = [[335,690],[375,865],[220,1048],[250,1150],[295,1182]];
+// Legacy animation assumptions, not four measured leopard contact times.
+// NH → NF → FH → FF; left/right pairs are exactly half a cycle apart.
+export const LIMBS: readonly Limb[] = [
+  {id:'farHind', fore:false, near:false, contact:.5, duty:.65, root:[422,210], footCenter:435, source:HIND_SOURCE, scale:.84},
+  {id:'farFore', fore:true, near:false, contact:.75, duty:.68, root:[876,269], footCenter:842, source:FORE_SOURCE, scale:.85},
+  {id:'nearHind', fore:false, near:true, contact:0, duty:.65, root:[445,215], footCenter:458, source:HIND_SOURCE, scale:.84},
+  {id:'nearFore', fore:true, near:true, contact:.25, duty:.68, root:[899,274], footCenter:865, source:FORE_SOURCE, scale:.85},
+];
+
+const referencePhase=(phase:number,duty:number)=>phase<duty?phase/duty*REFERENCE_STANCE:REFERENCE_STANCE+(phase-duty)/(1-duty)*(1-REFERENCE_STANCE);
+const refStart=referenceSample(REFERENCE_STANCE),refEnd=referenceSample(0);
+const refDx=refEnd[4]-refStart[4];
+const refDerivative=(phase:number)=>{
+  const epsilon=.0001;
+  return (referenceSample(phase+epsilon)[4]-referenceSample(phase-epsilon)[4])/(2*epsilon)*(1-REFERENCE_STANCE)/refDx;
+};
+const swingStartSlope=refDerivative(REFERENCE_STANCE),swingEndSlope=refDerivative(0);
+function observedSwing(u:number,duty:number) {
+  const p=REFERENCE_STANCE+u*(1-REFERENCE_STANCE),r=referenceSample(p);
+  const slope=-(1-duty)/duty;
+  const h0=u*u*u-2*u*u+u,h1=u*u*u-u*u;
+  const x=(r[4]-refStart[4])/refDx+(slope-swingStartSlope)*h0+(slope-swingEndSlope)*h1;
+  const base=refStart[5]*(1-u)+refEnd[5]*u;
+  const lift=Math.max(0,r[5]-base)*1800*smooth(0,.09,u)*(1-smooth(.85,1,u));
+  return {x,lift};
+}
+
+/** Smooth key curves for hind tarsal rotation; support samples follow the
+ * visible markers in the local leopard recording. Occluded swing is retargeted. */
+function keyCurve(keys:readonly Vec[],p:number) {
+  let i=0;while(i<keys.length-2&&p>keys[i+1][0])i++;
+  const a=keys[Math.max(0,i-1)],b=keys[i],c=keys[i+1],d=keys[Math.min(keys.length-1,i+2)];
+  const span=c[0]-b[0],t=clamp((p-b[0])/span),t2=t*t,t3=t2*t;
+  const m0=i===0?0:(c[1]-a[1])/(c[0]-a[0])*span;
+  const m1=i+1===keys.length-1?0:(d[1]-b[1])/(d[0]-b[0])*span;
+  return (2*t3-3*t2+1)*b[1]+(t3-2*t2+t)*m0+(-2*t3+3*t2)*c[1]+(t3-t2)*m1;
+}
+const HOCK:readonly Vec[]=[[0,36],[.08,34],[.16,42],[.25,55],[.34,68],[.43,81],[.54,97],[.65,116],[.73,126],[.82,50],[.90,35],[1,36]];
+const HIND_LIFT:readonly Vec[]=[[0,0],[.15,.38],[.35,1],[.55,.76],[.8,.24],[1,0]];
+
+/** The sampled toe anchor cancels stage translation. This does not establish
+ * contact for the entire visible paw texture; see work/panther-diagnostics. */
+export function footSample(limb: Limb, cycles: number) {
+  const phase = fract(cycles - limb.contact);
+  const swing = phase >= limb.duty;
+  const u = swing ? (phase - limb.duty) / (1 - limb.duty) : 0;
+  const stride=STRIDE/DUTY_FACTOR*limb.duty;
+  const slope = -(1 - limb.duty) / limb.duty;
+  const hermite = -2*u*u*u + 3*u*u + slope*(2*u*u*u - 3*u*u + u);
+  const measured=limb.fore&&swing?observedSwing(u,limb.duty):null;
+  const x = swing ? -stride/2+stride*(measured?measured.x:hermite) : stride/2-STRIDE*phase/DUTY_FACTOR;
+  const lift = measured?measured.lift:55*keyCurve(HIND_LIFT,u);
+  return {phase, swing, u, x:limb.footCenter+x, y:GROUND-(limb.near?0:5)-lift};
+}
+
+/** Fixed-length, fixed-branch IK; no stretching or flipping at full extension. */
+export function jointBetween(root: Vec, end: Vec, upper: number, lower: number, bend: 1 | -1): Vec {
+  const d = distance(root,end);
+  const a = angle(root,end);
+  const offset = Math.acos(clamp((upper*upper+d*d-lower*lower)/(2*upper*Math.max(d,.001)), -1, 1));
+  return [root[0]+upper*Math.cos(a+bend*offset), root[1]+upper*Math.sin(a+bend*offset)];
+}
+
+export type Rigid = {c:number; s:number; dx:number; dy:number};
+/** Unit dual quaternion for an in-plane rigid transform. Each transform has no
+ * scale/shear, but varying its blend across the mesh can still compress tissue. */
+export function rigidTransform(from: Vec, to: Vec, radians: number): Rigid {
+  const co = Math.cos(radians), si = Math.sin(radians);
+  const tx = to[0] - from[0]*co + from[1]*si;
+  const ty = to[1] - from[0]*si - from[1]*co;
+  const c = Math.cos(radians/2), s = Math.sin(radians/2);
+  return {c,s,dx:(tx*c+ty*s)/2,dy:(-tx*s+ty*c)/2};
+}
+export function blendRigid(a: Rigid, b: Rigid, weight: number): Rigid {
+  const sign = a.c*b.c+a.s*b.s < 0 ? -1 : 1;
+  const c = a.c*(1-weight)+b.c*weight*sign;
+  const s = a.s*(1-weight)+b.s*weight*sign;
+  const norm = Math.hypot(c,s);
+  return {c:c/norm,s:s/norm,dx:(a.dx*(1-weight)+b.dx*weight*sign)/norm,dy:(a.dy*(1-weight)+b.dy*weight*sign)/norm};
+}
+export function transformPoint(p: Vec, q: Rigid): [number,number] {
+  const co=q.c*q.c-q.s*q.s, si=2*q.c*q.s;
+  return [p[0]*co-p[1]*si+2*(q.dx*q.c-q.dy*q.s),p[0]*si+p[1]*co+2*(q.dx*q.s+q.dy*q.c)];
+}
+
+export function limbPose(limb: Limb, cycles: number) {
+  const foot = footSample(limb,cycles);
+  const excursion = (foot.x-limb.footCenter)/(STRIDE/2);
+  const body=bodyMotion(cycles);
+  let root:Vec=[limb.root[0]+12*excursion,limb.root[1]+body.pelvisY];
+  const rest = limb.source.map(p => [p[0]*limb.scale,p[1]*limb.scale] as Vec);
+  const lengths = rest.slice(1).map((p,i)=>distance(rest[i],p));
+  const toe: Vec = [foot.x,foot.y];
+  // Roll over the planted toes at push-off, then fold the paw in early swing
+  // and open it again before landing. Only the sampled toe anchor is fixed;
+  // this is not a contact constraint for all visible paw pixels.
+  const measured=limb.fore?referenceSample(referencePhase(foot.phase,limb.duty)):null;
+  const measuredPaw=measured?measured[3]-angle(rest[3],rest[4]):0;
+  const pawAngle = measured
+    ? Math.max(0,measuredPaw)*(foot.swing?1:smooth(.44,limb.duty,foot.phase))
+    : foot.swing
+    ? .35*(1-smooth(0,.45,foot.u)) + .52*Math.sin(Math.PI*foot.u)**2*(1-smooth(.45,1,foot.u))
+    : .35*smooth(.49,limb.duty,foot.phase);
+  const pawVector: Vec = [(rest.at(-1)![0]-rest.at(-2)![0]),(rest.at(-1)![1]-rest.at(-2)![1])];
+  const wrist: Vec = [toe[0]-pawVector[0]*Math.cos(pawAngle)+pawVector[1]*Math.sin(pawAngle),toe[1]-pawVector[0]*Math.sin(pawAngle)-pawVector[1]*Math.cos(pawAngle)];
+  let joints: Vec[];
+  if(limb.fore) {
+    // Retarget the measured shoulder–elbow–wrist coordination with forward
+    // kinematics. The planted toe anchors the chain, so the scapula can glide
+    // instead of forcing the elbow to solve a generic pendulum trajectory.
+    const directions=measured!.slice(0,4);
+    // The measured fifth-digit line is not the entire paw pad. The padded foot
+    // stays flat under load and rolls over the toes only near push-off.
+    directions[3]=angle(rest[3],rest[4])+pawAngle;
+    joints=[toe];let end:Vec=toe;
+    for(let i=3;i>=0;i--){end=[end[0]-Math.cos(directions[i])*lengths[i],end[1]-Math.sin(directions[i])*lengths[i]];joints.unshift(end);}
+    root=joints[0];
+  } else {
+    const hockAngle=keyCurve(HOCK,foot.phase)*Math.PI/180;
+    const hock:Vec=[wrist[0]-Math.cos(hockAngle)*lengths[2],wrist[1]-Math.sin(hockAngle)*lengths[2]];
+    const knee = jointBetween(root,hock,lengths[0],lengths[1],-1);
+    joints = [root,knee,hock,wrist,toe];
+  }
+  const bones = rest.slice(0,-1).map((p,i)=>rigidTransform(p,joints[i],angle(joints[i],joints[i+1])-angle(p,rest[i+1])));
+  return {foot,root,joints,rest,lengths,bones};
+}
+
+export function limbSkin(limb: Limb, y: number) {
+  for(let joint=1;joint<limb.source.length-1;joint++) {
+    // A broad muscle needs a broad bend region; short blends fold the inner edge.
+    // Adjacent windows never overlap, keeping the skin transform continuous.
+    const center=limb.fore?([0,925,1048,1140][joint]):limb.source[joint][1];
+    const feather=limb.fore?([0,80,40,52][joint]):([0,110,40,56][joint]);
+    if(y<center-feather)return {a:joint-1,b:joint-1,weight:0};
+    if(y<center+feather)return {a:joint-1,b:joint,weight:smooth(center-feather,center+feather,y)};
+  }
+  const last=limb.source.length-2;
+  return {a:last,b:last,weight:0};
+}
+
+export type TravelState = {position:number; velocity:number};
+export function advanceTravel(state: TravelState, target: number, elapsed: number): TravelState {
+  let {position,velocity}=state;
+  const steps=Math.max(1,Math.ceil(elapsed*120)),dt=elapsed/steps;
+  // Keep the crossing speed calm when stride length changes. Longer steps
+  // reduce cadence; they must not accelerate the whole animal across the hero.
+  const maxSpeed=1/3;
+  for(let i=0;i<steps;i++) {
+    velocity=clamp(velocity+clamp(64*(target-position)-16*velocity,-1.4,1.4)*dt,-maxSpeed,maxSpeed);
+    position+=velocity*dt;
+    if(position<0||position>1){position=clamp(position);velocity=0;}
+  }
+  return Math.abs(position-target)<.00001&&Math.abs(velocity)<.0001?{position:target,velocity:0}:{position,velocity};
+}

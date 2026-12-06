@@ -1,0 +1,48 @@
+import {type Vec,type Limb} from './panther-gait';
+type Piece={a:Vec;b:Vec;c?:Vec};
+export type SkinBinding={piece:number;t:number;offset:number};
+const length=(a:Vec,b:Vec)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+const along=(a:Vec,b:Vec,d:number):Vec=>{const n=length(a,b);return [a[0]+(b[0]-a[0])*d/n,a[1]+(b[1]-a[1])*d/n];};
+/** Rounded anatomical centerline. Each joint has an explicit bending region,
+ * with identical material coordinates in the rest and animated curves. */
+export function skinCurve(points:readonly Vec[],limb:Limb,scale=1):Piece[]{
+ const cuts=limb.fore?[0,85,70,0]:[0,90,48,42,0];
+ const pieces:Piece[]=[];let start=along(points[0],points[1],-220*scale);
+ for(let j=1;j<points.length-1;j++){
+  const cut=Math.min(cuts[j]*scale,length(points[j-1],points[j])*.46,length(points[j],points[j+1])*(j===points.length-2?.82:.46));
+  const a=along(points[j],points[j-1],cut),b=along(points[j],points[j+1],cut);
+  pieces.push({a:start,b:a});pieces.push({a,b:points[j],c:b});start=b;
+ }
+ const last=points.length-1;
+ pieces.push({a:start,b:along(points[last],points[last-1],-140*scale)});
+ return pieces;
+}
+function sample(piece:Piece,t:number){
+ const {a,b,c}=piece;
+ const x=c?(1-t)**2*a[0]+2*(1-t)*t*b[0]+t*t*c[0]:a[0]+(b[0]-a[0])*t;
+ const y=c?(1-t)**2*a[1]+2*(1-t)*t*b[1]+t*t*c[1]:a[1]+(b[1]-a[1])*t;
+ const dx=c?2*((1-t)*(b[0]-a[0])+t*(c[0]-b[0])):b[0]-a[0];
+ const dy=c?2*((1-t)*(b[1]-a[1])+t*(c[1]-b[1])):b[1]-a[1];
+ const n=Math.hypot(dx,dy)||1;return {x,y,nx:-dy/n,ny:dx/n};
+}
+export function bindSkin(point:Vec,curve:Piece[]):SkinBinding{
+ let best=Infinity,result:SkinBinding={piece:0,t:0,offset:0};
+ for(let i=0;i<curve.length;i++){
+  const p=curve[i];let t:number;
+  if(!p.c){const dx=p.b[0]-p.a[0],dy=p.b[1]-p.a[1];t=Math.max(0,Math.min(1,((point[0]-p.a[0])*dx+(point[1]-p.a[1])*dy)/(dx*dx+dy*dy)));}
+  else{
+   let lo=0,hi=1;
+   for(let k=0;k<18;k++){const u=lo+(hi-lo)/3,v=hi-(hi-lo)/3,a=sample(p,u),b=sample(p,v);
+    const da=(a.x-point[0])**2+(a.y-point[1])**2,db=(b.x-point[0])**2+(b.y-point[1])**2;
+    if(da<db)hi=v;else lo=u;
+   }t=(lo+hi)/2;
+  }
+  const q=sample(p,t),d=(q.x-point[0])**2+(q.y-point[1])**2;
+  if(d<best){best=d;result={piece:i,t,offset:(point[0]-q.x)*q.nx+(point[1]-q.y)*q.ny};}
+ }
+ return result;
+}
+export function deformSkin(binding:SkinBinding,curve:Piece[],scale:number):Vec{
+ const p=sample(curve[binding.piece],binding.t),offset=binding.offset*scale;
+ return [p.x+p.nx*offset,p.y+p.ny*offset];
+}

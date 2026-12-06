@@ -1,0 +1,9 @@
+{
+"Root":[900,800],"Hips":[1120,375],"Spine":[830,370],"Chest":[540,360],"Neck1":[390,318],"Neck2":[330,305],"Head":[285,310],"Jaw":[210,379],
+"Tail1":[1245,310],"Tail2":[1430,368],"Tail3":[1590,440],"Tail4":[1685,550],"Tail5":[1670,660],"Tail6":[1615,650],
+"Ear_L":[287,245],"Ear_R":[287,245],
+"Front_Upper_L":[535,350],"Front_Lower_L":[628,525],"Front_Pastern_L":[741,739],"Front_Paw_L":[707,780],
+"Front_Upper_R":[517,363],"Front_Lower_R":[358,545],"Front_Pastern_R":[162,738],"Front_Paw_R":[113,781],
+"Hind_Upper_L":[1120,378],"Hind_Lower_L":[1290,523],"Hind_Pastern_L":[1534,665],"Hind_Paw_L":[1543,780],
+"Hind_Upper_R":[1110,382],"Hind_Lower_R":[986,533],"Hind_Pastern_R":[1020,689],"Hind_Paw_R":[955,780]
+}

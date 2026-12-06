@@ -1,0 +1,4 @@
+.page-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#fff;opacity:1;transition:opacity .6s ease}
+.page-loader.is-leaving{opacity:0}
+.page-loader-stage{display:block;width:44px}
+@media(prefers-reduced-motion:reduce){.page-loader{transition:opacity .15s ease}}

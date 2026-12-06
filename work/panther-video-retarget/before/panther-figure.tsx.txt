@@ -1,0 +1,55 @@
+'use client';
+
+import {useEffect,useRef,useState} from 'react';
+import {createWalkRenderer,PANTHER_POSTER,PANTHER_WALK_IMAGE} from '@/lib/panther-walk';
+
+export const PANTHER_IMAGE=PANTHER_POSTER;
+
+export function PantherFigure({onReady}:{onReady:()=>void}){
+  const body=useRef<HTMLCanvasElement>(null),shadow=useRef<HTMLCanvasElement>(null);
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{
+    const canvas=body.current,shadowCanvas=shadow.current,cover=canvas?.closest('.hero-cover');
+    if(!canvas||!shadowCanvas||!cover)return;
+    const preference=matchMedia('(prefers-reduced-motion: reduce)');
+    let cancelled=false,progress=0,images:HTMLImageElement[]=[];
+    let renderer:ReturnType<typeof createWalkRenderer>=null;
+    const shadowContext=shadowCanvas.getContext('2d');
+    const draw=()=>{
+      if(!renderer)return;
+      renderer.draw(preference.matches?0:progress);
+      shadowContext?.clearRect(0,0,shadowCanvas.width,shadowCanvas.height);
+      shadowContext?.drawImage(canvas,0,0,shadowCanvas.width,shadowCanvas.height);
+    };
+    const resize=()=>{
+      const width=Math.min(1800,Math.max(500,Math.ceil(canvas.getBoundingClientRect().width*Math.min(devicePixelRatio||1,2))));
+      canvas.width=width;canvas.height=Math.round(width/2);shadowCanvas.width=Math.min(width,900);shadowCanvas.height=Math.round(shadowCanvas.width/2);draw();
+    };
+    const initialize=()=>{
+      if(cancelled||images.length!==1)return;
+      renderer?.dispose();
+      try{renderer=createWalkRenderer(canvas,images[0]);}catch{renderer=null;}
+      progress=Number((cover as HTMLElement).style.getPropertyValue('--panther-progress'))||0;
+      resize();setReady(!!renderer);onReady();
+    };
+    const pose=(event:Event)=>{const next=(event as CustomEvent<{progress:number}>).detail.progress;if(Number.isFinite(next)){progress=next;draw();}};
+    const lost=(event:Event)=>{event.preventDefault();setReady(false);};
+    cover.addEventListener('pantherpose',pose);canvas.addEventListener('webglcontextlost',lost);canvas.addEventListener('webglcontextrestored',initialize);
+    const observer=new ResizeObserver(resize);observer.observe(canvas);
+    preference.addEventListener('change',draw);
+    Promise.all([PANTHER_WALK_IMAGE].map(src=>new Promise<HTMLImageElement>((resolve,reject)=>{
+      const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=src;
+    }))).then(loaded=>{
+      images=loaded;
+      initialize();
+    }).catch(()=>{if(!cancelled)onReady();});
+    return()=>{
+      cancelled=true;observer.disconnect();cover.removeEventListener('pantherpose',pose);renderer?.dispose();preference.removeEventListener('change',draw);
+      canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',initialize);
+    };
+  },[onReady]);
+  return <div className="panther-figure" data-rig-ready={ready}>
+    <div className="panther-ground-shadow"><div className="panther-shadow-projection"><span className="panther-static"/><canvas ref={shadow} className="panther-canvas"/></div></div>
+    <div className="panther-body"><span className="panther-static"/><canvas ref={body} className="panther-canvas"/></div>
+  </div>;
+}

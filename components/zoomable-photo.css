@@ -1,0 +1,9 @@
+.lightbox-image.lightbox-zoom{position:relative;overflow:hidden;isolation:isolate}
+.lightbox-zoom img{flex-shrink:0;user-select:none;transition:transform .3s cubic-bezier(.2,.65,.3,1);transform-origin:center}
+.lightbox-zoom.is-panning img{transition:none}
+.lightbox-zoom-trigger{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:zoom-in;touch-action:manipulation}
+.is-zoomed .lightbox-zoom-trigger{cursor:grab;touch-action:none}
+.is-panning .lightbox-zoom-trigger{cursor:grabbing}
+.lightbox-zoom-trigger:focus-visible{outline:2px solid #171717;outline-offset:-4px}
+.lightbox-zoom-icon{position:absolute;right:12px;bottom:12px;display:grid;place-items:center;width:36px;height:36px;background:rgba(255,255,255,.92);color:#171717;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.lightbox-zoom img{transition:none}}

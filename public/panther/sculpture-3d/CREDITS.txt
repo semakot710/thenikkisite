@@ -1,0 +1,3 @@
+Topology base: "Black Leopard" by vinish.dev (https://vinish.dev/free-3d-models/big-cats), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Modifications: rest mesh reauthored to sculptural proportions, bind joints revised, dark patinated metal material, whiskers removed. Reference: user-selected Art Deco panther and its approved nearly black closed-mouth variation.
+Renderer: Three.js r187, MIT license, retained in the vendored runtime.

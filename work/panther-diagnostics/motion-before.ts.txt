@@ -1,0 +1,99 @@
+'use client';
+
+import { useEffect, type RefObject } from 'react';
+import {advanceTravel, type TravelState} from './panther-gait';
+
+export function useGalleryMotion(rootRef: RefObject<HTMLDivElement | null>, contentKey: string) {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const elements = Array.from(root.querySelectorAll<HTMLElement>('.reveal'));
+    const show = (element: HTMLElement) => { element.dataset.reveal = 'shown'; };
+
+    if (!('IntersectionObserver' in window) || preference.matches) {
+      elements.forEach(show);
+      return;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          show(entry.target as HTMLElement);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+
+    elements.forEach(element => {
+      if (element.dataset.reveal === 'shown') return;
+      element.dataset.reveal = 'pending';
+      observer.observe(element);
+    });
+
+    // Keyboard navigation must never land on an invisible control.
+    const onFocus = (event: FocusEvent) => {
+      let element = (event.target as Element).closest<HTMLElement>('.reveal');
+      while (element && root.contains(element)) {
+        show(element);
+        observer.unobserve(element);
+        element = element.parentElement?.closest<HTMLElement>('.reveal') ?? null;
+      }
+    };
+    const onPreference = () => {
+      if (preference.matches) {
+        elements.forEach(show);
+        observer.disconnect();
+      }
+    };
+    root.addEventListener('focusin', onFocus);
+    preference.addEventListener('change', onPreference);
+    return () => {
+      observer.disconnect();
+      root.removeEventListener('focusin', onFocus);
+      preference.removeEventListener('change', onPreference);
+    };
+  }, [rootRef, contentKey]);
+
+  useEffect(() => {
+    const cover = rootRef.current?.querySelector<HTMLElement>('.hero-cover');
+    const track = rootRef.current?.querySelector<HTMLElement>('.hero-cover-track');
+    if (!cover || !track) return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0, lastTime = 0;
+    let motion: TravelState | null = null;
+    const update = (now:number) => {
+      frame = 0;
+      if(preference.matches || document.hidden)return;
+      if(track.dataset.pantherReady!=='true'){motion=null;lastTime=0;return;}
+      const bounds=cover.getBoundingClientRect(),trackBounds=track.getBoundingClientRect();
+      const top=window.innerWidth<=640?10:16;
+      const target=Math.max(0,Math.min(1,(top-trackBounds.top)/Math.max(1,trackBounds.height-bounds.height)));
+      const outside=bounds.bottom<=0||bounds.top>=window.innerHeight;
+      const elapsed=lastTime?Math.min((now-lastTime)/1000,.05):1/60;
+      lastTime=now;
+      if(!motion||outside)motion={position:target,velocity:0};
+      else motion=advanceTravel(motion,target,elapsed);
+      const progress=motion.position;
+      cover.style.setProperty('--panther-x',`${bounds.width*(.28-progress*.56)}px`);
+      cover.style.setProperty('--panther-progress',String(progress));
+      cover.dispatchEvent(new CustomEvent('pantherpose',{detail:{progress}}));
+      if(!outside&&(Math.abs(motion.position-target)>.00001||Math.abs(motion.velocity)>.0001))frame=requestAnimationFrame(update);
+    };
+    const schedule=()=>{if(!frame&&!preference.matches&&!document.hidden){lastTime=0;frame=requestAnimationFrame(update);}};
+    const reset=()=>{
+      cancelAnimationFrame(frame);frame=0;lastTime=0;motion=null;
+      track.dataset.motion=preference.matches?'static':'ready';
+      if(preference.matches){cover.style.removeProperty('--panther-x');cover.style.removeProperty('--panther-progress');cover.dispatchEvent(new CustomEvent('pantherpose',{detail:{progress:0}}));}
+      schedule();
+    };
+    const resizeObserver=new ResizeObserver(schedule);resizeObserver.observe(track);
+    window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
+    document.addEventListener('visibilitychange',reset);preference.addEventListener('change',reset);reset();
+    return()=>{
+      cancelAnimationFrame(frame);resizeObserver.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);
+      document.removeEventListener('visibilitychange',reset);preference.removeEventListener('change',reset);
+      cover.style.removeProperty('--panther-x');cover.style.removeProperty('--panther-progress');delete track.dataset.motion;
+    };
+  },[rootRef]);
+}

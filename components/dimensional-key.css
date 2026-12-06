@@ -1,0 +1,5 @@
+.dimensional-key{display:block;position:relative;width:100%;aspect-ratio:93.40022/315.89163;pointer-events:none}
+.site .dimensional-key-fallback{display:block;width:100%;height:100%;filter:none}
+.dimensional-key-canvas{position:absolute;left:-3px;top:-3px;width:calc(100% + 6px);height:calc(100% + 6px);opacity:0}
+.dimensional-key.is-ready .dimensional-key-fallback{visibility:hidden}
+.dimensional-key.is-ready .dimensional-key-canvas{opacity:1}

@@ -1,0 +1,132 @@
+/** Articulated lateral-sequence walk. Coordinates are in the unmirrored 1254×627 stage. */
+export type Vec = readonly [number, number];
+export const STAGE_WIDTH = 1254;
+export const STAGE_HEIGHT = 627;
+export const DUTY_FACTOR = .68;
+export const STRIDE = 230;
+export const TRAVEL_DISTANCE = STAGE_WIDTH * .56 / 1.04;
+export const TRAVEL_CYCLES = TRAVEL_DISTANCE / (STRIDE / DUTY_FACTOR);
+export const GROUND = 579;
+const TAU = Math.PI * 2;
+export const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
+export const smooth = (lo: number, hi: number, n: number) => {
+  const t = clamp((n - lo) / (hi - lo));
+  return t * t * (3 - 2 * t);
+};
+export const fract = (n: number) => ((n % 1) + 1) % 1;
+const distance = (a: Vec, b: Vec) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const angle = (a: Vec, b: Vec) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+
+export type Limb = {
+  id: 'farHind' | 'farFore' | 'nearHind' | 'nearFore';
+  fore: boolean;
+  near: boolean;
+  contact: number;
+  root: Vec;
+  footCenter: number;
+  source: readonly Vec[];
+  scale: number;
+};
+const FORE_SOURCE: readonly Vec[] = [[925, 780], [876, 913], [877, 1114], [919, 1180]];
+const HIND_SOURCE: readonly Vec[] = [[354, 756], [320, 890], [220, 1048], [224, 1115], [265, 1180]];
+// NH → NF → FH → FF. Both left/right pairs stay exactly half a cycle apart.
+export const LIMBS: readonly Limb[] = [
+  {id:'farHind', fore:false, near:false, contact:.5, root:[422,300], footCenter:435, source:HIND_SOURCE, scale:.71},
+  {id:'farFore', fore:true, near:false, contact:.75, root:[876,299], footCenter:902, source:FORE_SOURCE, scale:.77},
+  {id:'nearHind', fore:false, near:true, contact:0, root:[445,300], footCenter:458, source:HIND_SOURCE, scale:.71},
+  {id:'nearFore', fore:true, near:true, contact:.25, root:[899,299], footCenter:925, source:FORE_SOURCE, scale:.77},
+];
+
+/** A planted paw cancels the stage's translation exactly; swing joins it with C1 continuity. */
+export function footSample(limb: Limb, cycles: number) {
+  const phase = fract(cycles - limb.contact);
+  const swing = phase >= DUTY_FACTOR;
+  const u = swing ? (phase - DUTY_FACTOR) / (1 - DUTY_FACTOR) : 0;
+  const slope = -(1 - DUTY_FACTOR) / DUTY_FACTOR;
+  const hermite = -2*u*u*u + 3*u*u + slope*(2*u*u*u - 3*u*u + u);
+  const x = swing ? -STRIDE/2 + STRIDE*hermite : STRIDE/2 - STRIDE*phase/DUTY_FACTOR;
+  const lift = (limb.fore ? 30 : 34) * 16*u*u*(1-u)*(1-u);
+  return {phase, swing, u, x:limb.footCenter+x, y:GROUND-(limb.near?0:5)-lift};
+}
+
+/** Fixed-length, fixed-branch IK; no stretching or flipping at full extension. */
+export function jointBetween(root: Vec, end: Vec, upper: number, lower: number, bend: 1 | -1): Vec {
+  const d = distance(root,end);
+  const a = angle(root,end);
+  const offset = Math.acos(clamp((upper*upper+d*d-lower*lower)/(2*upper*Math.max(d,.001)), -1, 1));
+  return [root[0]+upper*Math.cos(a+bend*offset), root[1]+upper*Math.sin(a+bend*offset)];
+}
+
+export type Rigid = {c:number; s:number; dx:number; dy:number};
+/** Unit dual quaternion for an in-plane rigid transform. Its blend has no scale/shear. */
+export function rigidTransform(from: Vec, to: Vec, radians: number): Rigid {
+  const co = Math.cos(radians), si = Math.sin(radians);
+  const tx = to[0] - from[0]*co + from[1]*si;
+  const ty = to[1] - from[0]*si - from[1]*co;
+  const c = Math.cos(radians/2), s = Math.sin(radians/2);
+  return {c,s,dx:(tx*c+ty*s)/2,dy:(-tx*s+ty*c)/2};
+}
+export function blendRigid(a: Rigid, b: Rigid, weight: number): Rigid {
+  const sign = a.c*b.c+a.s*b.s < 0 ? -1 : 1;
+  const c = a.c*(1-weight)+b.c*weight*sign;
+  const s = a.s*(1-weight)+b.s*weight*sign;
+  const norm = Math.hypot(c,s);
+  return {c:c/norm,s:s/norm,dx:(a.dx*(1-weight)+b.dx*weight*sign)/norm,dy:(a.dy*(1-weight)+b.dy*weight*sign)/norm};
+}
+export function transformPoint(p: Vec, q: Rigid): [number,number] {
+  const co=q.c*q.c-q.s*q.s, si=2*q.c*q.s;
+  return [p[0]*co-p[1]*si+2*(q.dx*q.c-q.dy*q.s),p[0]*si+p[1]*co+2*(q.dx*q.s+q.dy*q.c)];
+}
+
+export function limbPose(limb: Limb, cycles: number) {
+  const foot = footSample(limb,cycles);
+  const wave = TAU*(cycles-limb.contact);
+  const excursion = (foot.x-limb.footCenter)/(STRIDE/2);
+  const root: Vec = [limb.root[0]+(limb.fore?19:10)*excursion,limb.root[1]+2.3*Math.cos(wave*2)+1.6*Math.sin(wave)];
+  const rest = limb.source.map(p => [p[0]*limb.scale,p[1]*limb.scale] as Vec);
+  const lengths = rest.slice(1).map((p,i)=>distance(rest[i],p));
+  const toe: Vec = [foot.x,foot.y];
+  // During support the sole remains horizontal. Only the lifted paw flexes.
+  const pawAngle = foot.swing ? -.38*Math.sin(Math.PI*foot.u)**2 : 0;
+  const pawVector: Vec = [(rest.at(-1)![0]-rest.at(-2)![0]),(rest.at(-1)![1]-rest.at(-2)![1])];
+  const wrist: Vec = [toe[0]-pawVector[0]*Math.cos(pawAngle)+pawVector[1]*Math.sin(pawAngle),toe[1]-pawVector[0]*Math.sin(pawAngle)-pawVector[1]*Math.cos(pawAngle)];
+  let joints: Vec[];
+  if(limb.fore) {
+    const elbow = jointBetween(root,wrist,lengths[0],lengths[1],1);
+    joints = [root,elbow,wrist,toe];
+  } else {
+    // The metatarsal points down/forward; the stifle stays forward of the hock.
+    const hockAngle = .22 + .15*excursion - .24*Math.sin(Math.PI*foot.u)**2;
+    const hock: Vec = [wrist[0]-Math.sin(hockAngle)*lengths[2],wrist[1]-Math.cos(hockAngle)*lengths[2]];
+    const knee = jointBetween(root,hock,lengths[0],lengths[1],-1);
+    joints = [root,knee,hock,wrist,toe];
+  }
+  const bones = rest.slice(0,-1).map((p,i)=>rigidTransform(p,joints[i],angle(joints[i],joints[i+1])-angle(p,rest[i+1])));
+  return {foot,root,joints,rest,lengths,bones};
+}
+
+export function limbSkin(limb: Limb, y: number) {
+  for(let joint=1;joint<limb.source.length-1;joint++) {
+    // A broad muscle needs a broad bend region; short blends fold the inner edge.
+    // Adjacent windows never overlap, keeping the skin transform continuous.
+    const center=limb.source[joint][1];
+    const feather=limb.fore?(joint===1?65:30):([0,90,25,20][joint]);
+    if(y<center-feather)return {a:joint-1,b:joint-1,weight:0};
+    if(y<center+feather)return {a:joint-1,b:joint,weight:smooth(center-feather,center+feather,y)};
+  }
+  const last=limb.source.length-2;
+  return {a:last,b:last,weight:0};
+}
+
+export type TravelState = {position:number; velocity:number};
+export function advanceTravel(state: TravelState, target: number, elapsed: number): TravelState {
+  let {position,velocity}=state;
+  const steps=Math.max(1,Math.ceil(elapsed*120)),dt=elapsed/steps;
+  const maxSpeed=1/(1.5*TRAVEL_CYCLES);
+  for(let i=0;i<steps;i++) {
+    velocity=clamp(velocity+clamp(64*(target-position)-16*velocity,-1.4,1.4)*dt,-maxSpeed,maxSpeed);
+    position+=velocity*dt;
+    if(position<0||position>1){position=clamp(position);velocity=0;}
+  }
+  return Math.abs(position-target)<.00001&&Math.abs(velocity)<.0001?{position:target,velocity:0}:{position,velocity};
+}
