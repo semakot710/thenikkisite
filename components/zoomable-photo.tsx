@@ -41,7 +41,7 @@ export function ZoomablePhoto({ src, alt, tone, lang }: { src: string; alt: stri
   }
 
   return <div ref={viewport} className={`lightbox-image lightbox-zoom tone-${tone}${zoomed ? ' is-zoomed' : ''}${panning ? ' is-panning' : ''}`}>
-    <img ref={image} src={src} alt={alt} draggable={false} style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoomed ? SCALE : 1})`, filter: tone === 'original' && src === '/works/work-03.jpg' ? 'url(#nikki-photo-vivid)' : undefined }} />
+    <img ref={image} src={src} alt={alt} draggable={false} style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoomed ? SCALE : 1})`, filter: tone === 'original' && src.endsWith('/works/work-03.jpg') ? 'url(#nikki-photo-vivid)' : undefined }} />
     <button type="button" className="lightbox-zoom-trigger" aria-label={label} aria-pressed={zoomed} title={label}
       onClick={event => {
         if (dragged.current && event.detail !== 0) { dragged.current = false; return; }

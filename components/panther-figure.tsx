@@ -1,8 +1,10 @@
 'use client';
 
+import { assetPath } from '@/lib/asset-path';
+
 import {useEffect} from 'react';
 
-export const PANTHER_IMAGE='/panther/sculpture/poster.png';
+export const PANTHER_IMAGE=assetPath('/panther/sculpture/poster.png');
 
 /** The approved reference stays at its native aspect ratio while the
  * replacement animation is unresolved. No experimental rig is rendered. */

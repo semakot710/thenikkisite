@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { assetPath } from "@/lib/asset-path";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -9,12 +10,9 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "THE NIKKI — Black & Grey Tattoo · Санкт-Петербург",
   description: "THE NIKKI — татуировка как искусство. Black & Grey, индивидуальные проекты и галерея работ. Санкт-Петербург. Запись в Telegram, WhatsApp и Instagram.",
-  other: {
-    "codex-preview": "development",
-  },
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: assetPath("/favicon.svg"),
+    shortcut: assetPath("/favicon.svg"),
   },
 };
 

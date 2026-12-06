@@ -18,7 +18,7 @@
 .hero-cover-track .hero-cover{position:sticky;top:16px;height:var(--scene-height);min-height:0}
 .hero-cover-track + .hero-artwork{margin-top:44px}
 .hero-cover-panther{background:#fff;color:#171717;grid-template-rows:auto 1fr auto;padding:18px 0}
-.hero-cover-panther::before{content:"";position:absolute;inset:0;background:url('/panther/gothic-courtyard-medium.webp') center/cover no-repeat;filter:grayscale(1);opacity:.15;pointer-events:none}
+.hero-cover-panther::before{content:"";position:absolute;inset:0;background:url('../public/panther/gothic-courtyard-medium.webp') center/cover no-repeat;filter:grayscale(1);opacity:.15;pointer-events:none}
 .hero-cover-panther::after{display:none}
 .hero-cover-panther .hero-top,.hero-cover-panther .hero-subline{position:relative;z-index:2;color:#555}
 .hero-cover-panther .hero-subline{grid-row:3}
@@ -33,7 +33,7 @@
 .panther-shadow-projection{position:absolute;inset:0;isolation:isolate;transform-origin:50% 92.3445%;transform:skewX(-18deg) scaleY(.13)}
 .panther-wordmark-frame{transform:translateY(-50%);pointer-events:none}
 .panther-canvas,.panther-static{position:absolute;inset:0;width:100%;height:100%;transform:none}
-.panther-static{background:url('/panther/sculpture/poster.png') center/contain no-repeat}
+.panther-static{background:url('../public/panther/sculpture/poster.png') center/contain no-repeat}
 .panther-canvas{opacity:0}
 .panther-figure[data-rig-ready=true] .panther-canvas{opacity:1}
 .panther-figure[data-rig-ready=true] .panther-static{opacity:0}
@@ -41,7 +41,7 @@
 /* Engry is wider than Arvo; retain the previous wordmark width and font size. */
 .hero-cover-panther .hero-title-text{animation:none;width:max-content;position:relative;left:50%;translate:-50% 0;scale:.78381 1}
 /* Original logobook outlines retain the decorative T and the current overall width. */
-.hero-cover-panther .hero-title-logo{display:block;width:91.47%;aspect-ratio:626.445248/84.332233;margin:0 auto;transform:translateY(2cqw);background:currentColor;mask:url('/brand/nikki-wordmark.svg') center/contain no-repeat}
+.hero-cover-panther .hero-title-logo{display:block;width:91.47%;aspect-ratio:626.445248/84.332233;margin:0 auto;transform:translateY(2cqw);background:currentColor;mask:url('../public/brand/nikki-wordmark.svg') center/contain no-repeat}
 [data-panther-ready=false] .panther-traveller{opacity:0}
 [data-panther-ready=false] .hero-cover-panther h1{color:#171717}
 @media(max-width:640px){.hero-cover-track{--hero-top-space:25px;--key-size:109px;--key-gap:32px;--scene-min-height:clamp(310px,52svh,480px)}.hero-cover-track .hero-cover{top:10px}.hero-cover-track[data-motion=ready][data-panther-ready=true]{height:calc(var(--scene-height) + 28.8svh)}.hero-cover-panther{padding:8px 0 18px}.hero-cover-panther .hero-top{font-size:10px;gap:10px}.hero-cover-track + .hero-artwork{margin-top:28px}}

@@ -1,5 +1,13 @@
 import Gallery from './gallery';
 import { initialContent } from '@/lib/content';
-import { readContent } from '@/lib/server-content';
-export const dynamic = 'force-dynamic';
-export default async function Home() { let content = initialContent; try {content = await readContent();} catch {} return <Gallery initial={{...content, works:content.works.filter(w=>w.visible)}} />; }
+import { assetPath } from '@/lib/asset-path';
+
+export default function Home() {
+  return <Gallery initial={{
+    ...initialContent,
+    works: initialContent.works.filter(work => work.visible).map(work => ({
+      ...work,
+      src: assetPath(work.src),
+    })),
+  }} />;
+}

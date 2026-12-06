@@ -1,5 +1,7 @@
 'use client';
 
+import { assetPath } from '@/lib/asset-path';
+
 import { useEffect, useRef, useState } from 'react';
 import { DimensionalKey } from './dimensional-key';
 import './studio-key.css';
@@ -26,7 +28,7 @@ export function StudioKey({ label, hint, ready = true }: { label: string; hint: 
     <button type="button" className="studio-key-button" aria-label={label} onClick={() => setTurn(value => value + 1)}>
       <span className="studio-key-stage" aria-hidden="true">
         <span className="studio-key-lockup">
-          <img className="studio-key-label" src="/brand/nikki-studio-label.svg" alt="" width={228} height={316} />
+          <img className="studio-key-label" src={assetPath('/brand/nikki-studio-label.svg')} alt="" width={228} height={316} />
           <span className="studio-key-motion">
             <DimensionalKey turn={turn} />
           </span>

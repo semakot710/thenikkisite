@@ -1,5 +1,7 @@
 'use client';
 
+import { assetPath } from '@/lib/asset-path';
+
 import { useEffect, useRef, useState } from 'react';
 import { drawDimensionalKey } from '@/lib/draw-dimensional-key';
 import './dimensional-key.css';
@@ -74,7 +76,7 @@ export function DimensionalKey({ turn = 0, spinning = false }: { turn?: number; 
   }, [turn, spinning]);
 
   return <span className={`dimensional-key${ready ? ' is-ready' : ''}`} aria-hidden="true">
-    <img className="dimensional-key-fallback" src="/brand/nikki-studio-key.svg" alt="" width={93} height={316} />
+    <img className="dimensional-key-fallback" src={assetPath('/brand/nikki-studio-key.svg')} alt="" width={93} height={316} />
     <canvas ref={canvasRef} className="dimensional-key-canvas" />
   </span>;
 }
