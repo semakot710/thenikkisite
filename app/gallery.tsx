@@ -47,7 +47,7 @@ export default function Gallery({ initial }: { initial: Content }) {
       <section className="hero">
         <PantherScene brand={content.brand}>
           <div className="hero-top"><span>BLACK & GREY TATTOO</span><span>{content.cityEn}</span></div>
-          <div className="hero-subline"><span>CUSTOM TATTOO</span><span>{t.eyebrow}</span><a href="#work">{t.work}<ArrowDown size={15} /></a></div>
+          <div className="hero-subline"><span>Private Tattoo Atelier</span><span>{t.eyebrow}</span><a href="#work">{t.work}<ArrowDown size={15} /></a></div>
         </PantherScene>
         {!!works.length && <HeroCarousel key={content.revision} works={works} lang={lang} onSelect={work => { setSelected(work); setOriginal(work.id === 'tiger'); }} />}
         <div className="hero-bottom reveal"><p>{text(content.headlineRu.replace(/с тобой/g, 'с\u00a0тобой'), content.headlineEn)}</p><button className="text-link" onClick={() => setBooking(true)}>{t.book}<ArrowUpRight size={18} /></button></div>

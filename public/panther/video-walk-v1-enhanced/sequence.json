@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "frameCount": 24,
+  "columns": 2,
+  "rows": 2,
+  "travelInFrameWidths": 0.5384615384615385,
+  "variants": [
+    {
+      "width": 384,
+      "height": 192,
+      "pages": [
+        "/panther/video-walk-v1-enhanced/atlas-384-01.webp",
+        "/panther/video-walk-v1-enhanced/atlas-384-02.webp",
+        "/panther/video-walk-v1-enhanced/atlas-384-03.webp",
+        "/panther/video-walk-v1-enhanced/atlas-384-04.webp",
+        "/panther/video-walk-v1-enhanced/atlas-384-05.webp",
+        "/panther/video-walk-v1-enhanced/atlas-384-06.webp"
+      ]
+    },
+    {
+      "width": 640,
+      "height": 320,
+      "pages": [
+        "/panther/video-walk-v1-enhanced/atlas-640-01.webp",
+        "/panther/video-walk-v1-enhanced/atlas-640-02.webp",
+        "/panther/video-walk-v1-enhanced/atlas-640-03.webp",
+        "/panther/video-walk-v1-enhanced/atlas-640-04.webp",
+        "/panther/video-walk-v1-enhanced/atlas-640-05.webp",
+        "/panther/video-walk-v1-enhanced/atlas-640-06.webp"
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 512,
+      "pages": [
+        "/panther/video-walk-v1-enhanced/atlas-1024-01.webp",
+        "/panther/video-walk-v1-enhanced/atlas-1024-02.webp",
+        "/panther/video-walk-v1-enhanced/atlas-1024-03.webp",
+        "/panther/video-walk-v1-enhanced/atlas-1024-04.webp",
+        "/panther/video-walk-v1-enhanced/atlas-1024-05.webp",
+        "/panther/video-walk-v1-enhanced/atlas-1024-06.webp"
+      ]
+    },
+    {
+      "width": 2048,
+      "height": 1024,
+      "pages": [
+        "/panther/video-walk-v1-enhanced/atlas-2048-01.webp",
+        "/panther/video-walk-v1-enhanced/atlas-2048-02.webp",
+        "/panther/video-walk-v1-enhanced/atlas-2048-03.webp",
+        "/panther/video-walk-v1-enhanced/atlas-2048-04.webp",
+        "/panther/video-walk-v1-enhanced/atlas-2048-05.webp",
+        "/panther/video-walk-v1-enhanced/atlas-2048-06.webp"
+      ]
+    }
+  ]
+}

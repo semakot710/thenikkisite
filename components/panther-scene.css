@@ -31,7 +31,7 @@
 .panther-shadow-projection{position:absolute;inset:0;isolation:isolate;transform-origin:50% 84%;transform:skewX(-18deg) scaleY(.13)}
 .panther-wordmark-frame{transform:translateY(-50%);pointer-events:none}
 .panther-canvas,.panther-static{position:absolute;inset:0;width:100%;height:100%;transform:none}
-.panther-static{background:url('../public/panther/video-walk-v1/poster.webp') center/contain no-repeat}
+.panther-static{background:url('../public/panther/video-walk-v1-enhanced/poster.webp') center/contain no-repeat}
 .panther-canvas{opacity:0}
 .panther-figure[data-frame-ready=true] .panther-canvas{opacity:1}
 .panther-figure[data-frame-ready=true] .panther-static{opacity:0}
