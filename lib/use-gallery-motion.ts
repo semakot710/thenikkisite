@@ -68,12 +68,10 @@ export function useGalleryMotion(rootRef: RefObject<HTMLDivElement | null>, cont
       if(preference.matches || document.hidden)return;
       if(track.dataset.pantherAnimated!=='true'){progress=null;lastTime=0;return;}
       const bounds=cover.getBoundingClientRect(),trackBounds=track.getBoundingClientRect();
-      const top=parseFloat(getComputedStyle(cover).top)||0;
       const trackTop=trackBounds.top+window.scrollY;
-      // Start as the hero enters view and finish at the end of its sticky track.
-      // On the first screen this responds from the very first scroll gesture.
+      // The page scrolls normally while the panther crosses the visible hero.
       const start=Math.max(0,trackTop-window.innerHeight);
-      const end=trackTop-top+trackBounds.height-bounds.height;
+      const end=trackTop+trackBounds.height-Math.min(120,window.innerHeight*.15);
       const target=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,end-start)));
       const outside=bounds.bottom<=0||bounds.top>=window.innerHeight;
       // Time-based easing follows the scroll in either direction without
