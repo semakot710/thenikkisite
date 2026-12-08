@@ -5,7 +5,7 @@ import { PANTHER_SEQUENCE } from '@/lib/panther-sequence-config';
 import { createSequencePlayer } from '@/lib/panther-sequence';
 import { useEffect, useRef } from 'react';
 
-export const PANTHER_IMAGE = assetPath('/panther/video-walk-v2/poster.webp');
+export const PANTHER_IMAGE = assetPath('/panther/video-walk-v1/poster.webp');
 
 /** Scroll is the only animation clock: upward scrolling retraces the same frames. */
 export function PantherFigure({ onReady }: { onReady: (animated: boolean) => void }) {
